@@ -1,4 +1,5 @@
 ﻿import { useMemo, useState } from 'react'
+import { apiRequest, getSession } from '../auth.js'
 
 const serviceOptions = [
   { key: 'classic', label: 'Classic Manicure', price: 5 },
@@ -13,19 +14,35 @@ const extras = [
   { key: 'french', label: 'French tips', price: 2 },
 ]
 
-function Contact() {
-  const [formData, setFormData] = useState({
-    name: '',
-    email: '',
-    phone: '',
+// Signed-in customers book with their account details, as the API requires.
+function emptyForm(user) {
+  return {
+    name: user?.fullName || '',
+    email: user?.email || '',
+    phone: user?.phone || '',
     date: '',
     note: '',
-  })
+  }
+}
+
+function today() {
+  const now = new Date()
+  const month = String(now.getMonth() + 1).padStart(2, '0')
+  const day = String(now.getDate()).padStart(2, '0')
+  return `${now.getFullYear()}-${month}-${day}`
+}
+
+function Contact() {
+  const [user] = useState(() => getSession()?.user || null)
+  const [formData, setFormData] = useState(() => emptyForm(user))
   const [selectedServices, setSelectedServices] = useState([
     serviceOptions[0].key,
   ])
   const [selectedExtras, setSelectedExtras] = useState([])
   const [submitted, setSubmitted] = useState(false)
+  const [error, setError] = useState('')
+  const [isSubmitting, setIsSubmitting] = useState(false)
+  const [notificationStatus, setNotificationStatus] = useState(null)
 
   const total = useMemo(() => {
     const serviceTotal = selectedServices.reduce((sum, serviceKey) => {
@@ -45,18 +62,35 @@ function Contact() {
     const { name, value } = event.target
     setFormData((current) => ({ ...current, [name]: value }))
     setSubmitted(false)
+    setError('')
   }
 
-  const handleSubmit = (event) => {
+  const handleSubmit = async (event) => {
     event.preventDefault()
-    setSubmitted(true)
-    setFormData({
-      name: '',
-      email: '',
-      phone: '',
-      date: '',
-      note: '',
-    })
+    setSubmitted(false)
+    if (!selectedServices.length) {
+      setError('Choose at least one service.')
+      return
+    }
+    setError('')
+    setIsSubmitting(true)
+    try {
+      const result = await apiRequest('/appointments', {
+        method: 'POST',
+        body: JSON.stringify({
+          ...formData,
+          services: selectedServices,
+          extras: selectedExtras,
+        }),
+      })
+      setSubmitted(true)
+      setNotificationStatus(result.notifications)
+      setFormData(emptyForm(user))
+    } catch (requestError) {
+      setError(requestError.message || 'Unable to send your appointment request.')
+    } finally {
+      setIsSubmitting(false)
+    }
   }
 
   return (
@@ -79,6 +113,7 @@ function Contact() {
               value={formData.name}
               onChange={handleChange}
               placeholder="Your name"
+              readOnly={Boolean(user)}
               required
             />
           </label>
@@ -90,6 +125,7 @@ function Contact() {
               value={formData.email}
               onChange={handleChange}
               placeholder="hello@example.com"
+              readOnly={Boolean(user)}
               required
             />
           </label>
@@ -101,6 +137,7 @@ function Contact() {
               value={formData.phone}
               onChange={handleChange}
               placeholder="+961 81 279 761"
+              readOnly={Boolean(user?.phone)}
               required
             />
           </label>
@@ -111,6 +148,7 @@ function Contact() {
               name="date"
               value={formData.date}
               onChange={handleChange}
+              min={today()}
               required
             />
           </label>
@@ -121,14 +159,16 @@ function Contact() {
               value={formData.note}
               onChange={handleChange}
               placeholder="Tell us about your nail style preference"
+              maxLength={1000}
             />
           </label>
-          <button type="submit" className="button primary-button">
-            Send request
+          <button type="submit" className="button primary-button" disabled={isSubmitting}>
+            {isSubmitting ? 'Sending request...' : 'Send request'}
           </button>
+          {error && <p className="dashboard-error" role="alert">{error}</p>}
           {submitted && (
-            <div className="success-message">
-              <p>Thanks! Your appointment request has been received.</p>
+            <div className="success-message" role="status">
+              <p>Thanks! Your appointment request has been received and is awaiting confirmation.</p>
               <p>
                 Selected services: {selectedServices.map((serviceKey) => {
                   const item = serviceOptions.find((option) => option.key === serviceKey)
@@ -144,6 +184,12 @@ function Contact() {
                 </p>
               )}
               <p>Total price: ${total}.00</p>
+              {notificationStatus?.email === 'sent' && (
+                <p>We have also sent you an email.</p>
+              )}
+              {notificationStatus?.sms === 'sent' && (
+                <p>We have also sent you a text message.</p>
+              )}
             </div>
           )}
         </form>
@@ -158,6 +204,7 @@ function Contact() {
                     checked={selectedServices.includes(option.key)}
                     onChange={(event) => {
                       const isChecked = event.target.checked
+                      setSubmitted(false)
                       setSelectedServices((current) =>
                         isChecked
                           ? [...current, option.key]
@@ -179,6 +226,7 @@ function Contact() {
                     checked={selectedExtras.includes(extra.key)}
                     onChange={(event) => {
                       const isChecked = event.target.checked
+                      setSubmitted(false)
                       setSelectedExtras((current) =>
                         isChecked
                           ? [...current, extra.key]

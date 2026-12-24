@@ -1,6 +1,8 @@
 ﻿
 import {Link} from "react-router-dom";
 export default function Home() {
+  const assetBase = import.meta.env.BASE_URL
+
   return (
     <div className="page home-page">
       <section className="hero-panel">
@@ -25,28 +27,28 @@ export default function Home() {
 </div>
         <div className="hero-slider">
           <div className="slides">
-            <img src="nails1.jpeg" alt="image1"
+            <img src={`${assetBase}nails1.jpeg`} alt="image1"
             />
 
-            <img src="nails3.jpeg" alt="image2" />
+            <img src={`${assetBase}nails3.jpeg`} alt="image2" />
 
             <img
-              src="nails4.jpeg"
+              src={`${assetBase}nails4.jpeg`}
               alt="image3"
             />
 
             <img
-              src="nails1.jpeg"
+              src={`${assetBase}nails1.jpeg`}
               alt="image1"
             />
 
             <img
-              src="nails3.jpeg"
+              src={`${assetBase}nails3.jpeg`}
               alt="image2"
             />
 
             <img
-              src="nails4.jpeg"
+              src={`${assetBase}nails4.jpeg`}
               alt="image3"
             />
           </div>
