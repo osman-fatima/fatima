@@ -16,7 +16,7 @@ A responsive nail salon booking application with a React frontend and a Node.js/
 - Frontend: React, Vite, React Router
 - Backend: Node.js, Express, mysql2
 - Database: MySQL
-- Deployment: Netlify for the frontend; Render blueprint for the API
+- Deployment: Netlify for the frontend; Railway for the API and database
 
 ## Local setup
 
@@ -96,26 +96,32 @@ Notifications are optional during local development. Set SMTP host/user/password
 
 ## Deployment
 
-The database runs on TiDB Cloud (MySQL-compatible), the API on Render, and the website on Netlify.
+The API and MySQL database run on Railway, and the website runs on Netlify.
 
-### Database on TiDB Cloud
+### Backend and database on Railway
 
-1. Create a TiDB Cloud Starter instance.
-2. Run `backend/schema.sql` in its SQL editor.
-3. Generate a password and note the host, port, and user from the connection details.
+1. Create a project and add a **MySQL** database.
+2. Add this GitHub repository as a second service. In its settings, set the root directory to `/backend` and choose the branch to deploy.
+3. Add these service variables, plus a private random `TOKEN_SECRET` of at least 32 characters:
 
-### Backend on Render
+   ```text
+   DB_HOST=${{MySQL.MYSQLHOST}}
+   DB_PORT=${{MySQL.MYSQLPORT}}
+   DB_USER=${{MySQL.MYSQLUSER}}
+   DB_PASSWORD=${{MySQL.MYSQLPASSWORD}}
+   DB_NAME=i_nailed_it
+   DB_AUTO_SETUP=true
+   FRONTEND_URL=https://your-site.netlify.app
+   ```
 
-1. Create a Blueprint from this repository; it reads `render.yaml`.
-2. Enter `DB_HOST`, `DB_USER`, `DB_PASSWORD`, and `FRONTEND_URL` (the Netlify address). Render generates `TOKEN_SECRET`.
-3. Confirm that `/api/health` returns `{"status":"ok"}`.
-4. To enable email or SMS, add the SMTP or Twilio variables from `backend/.env.example` to the service.
+4. Generate a public domain and confirm that `/api/health` returns `{"status":"ok"}`. The tables are created on first start.
+5. To enable email or SMS, add the SMTP or Twilio variables from `backend/.env.example`.
 
 ### Website on Netlify
 
 1. Import this repository; `netlify.toml` supplies the build settings.
-2. Add the environment variable `VITE_API_URL` with the API address ending in `/api`, for example `https://your-api.onrender.com/api`, then deploy.
-3. Make sure Render's `FRONTEND_URL` matches the published Netlify address.
+2. Add the environment variable `VITE_API_URL` with the API address ending in `/api`, for example `https://your-api.up.railway.app/api`, then deploy.
+3. Make sure Railway's `FRONTEND_URL` matches the published Netlify address.
 
 ## Screenshots
 

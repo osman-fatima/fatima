@@ -12,6 +12,7 @@ const { promisify } = require('node:util');
 const db = require('./db');
 const catalog = require('./catalog');
 const { notifyCustomer } = require('./notifications');
+const { setupDatabase } = require('./setup-db');
 const { validateSignup, validateAppointment } = require('./validation');
 
 const scrypt = promisify(scryptCallback);
@@ -360,6 +361,7 @@ app.use((error, req, res, next) => {
 });
 
 async function start() {
+  if (process.env.DB_AUTO_SETUP === 'true') await setupDatabase();
   await db.query('SELECT 1');
   const port = Number(process.env.PORT || 3000);
   app.listen(port, () => console.log(`I Nailed It API listening on port ${port}`));
