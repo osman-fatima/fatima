@@ -111,9 +111,11 @@ The API and MySQL database run on Railway, and the website runs on Netlify.
    DB_PASSWORD=${{MySQL.MYSQLPASSWORD}}
    DB_NAME=i_nailed_it
    DB_AUTO_SETUP=true
-   DB_ALLOW_PUBLIC_KEY_RETRIEVAL=true
+   DB_SERVER_PUBLIC_KEY=paste-the-value-from-the-mysql-console
    FRONTEND_URL=https://your-site.netlify.app
    ```
+
+   To get `DB_SERVER_PUBLIC_KEY`, open the MySQL service's **Console** and run `base64 -w0 /var/lib/mysql/public_key.pem`.
 
 4. Generate a public domain and confirm that `/api/health` returns `{"status":"ok"}`. The tables are created on first start.
 5. To enable email or SMS, add the SMTP or Twilio variables from `backend/.env.example`.

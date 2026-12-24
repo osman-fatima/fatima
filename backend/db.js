@@ -1,6 +1,7 @@
 require('dotenv').config();
 
 const mysql = require('mysql2/promise');
+const { readServerPublicKey } = require('./server-key');
 
 const required = ['DB_HOST', 'DB_USER', 'DB_NAME'];
 const missing = required.filter((key) => !process.env[key]);
@@ -19,8 +20,8 @@ const db = mysql.createPool({
   ssl: process.env.DB_SSL === 'true'
     ? { minVersion: 'TLSv1.2', rejectUnauthorized: true, verifyIdentity: true }
     : undefined,
-  // Only for a trusted private network, such as Railway's, where MySQL 8+ is used without TLS.
-  allowPublicKeyRetrieval: process.env.DB_ALLOW_PUBLIC_KEY_RETRIEVAL === 'true',
+  // Lets MySQL 8+ logins work without TLS while verifying the server's own key.
+  serverPublicKey: readServerPublicKey(process.env.DB_SERVER_PUBLIC_KEY),
   waitForConnections: true,
   connectionLimit: 10,
   decimalNumbers: true,
