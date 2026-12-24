@@ -14,6 +14,8 @@ async function setupDatabase() {
     ssl: process.env.DB_SSL === 'true'
       ? { minVersion: 'TLSv1.2', rejectUnauthorized: true, verifyIdentity: true }
       : undefined,
+    // Only for a trusted private network, such as Railway's, where MySQL 8+ is used without TLS.
+    allowPublicKeyRetrieval: process.env.DB_ALLOW_PUBLIC_KEY_RETRIEVAL === 'true',
     multipleStatements: true,
   });
   try {

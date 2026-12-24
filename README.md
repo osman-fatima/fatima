@@ -111,6 +111,7 @@ The API and MySQL database run on Railway, and the website runs on Netlify.
    DB_PASSWORD=${{MySQL.MYSQLPASSWORD}}
    DB_NAME=i_nailed_it
    DB_AUTO_SETUP=true
+   DB_ALLOW_PUBLIC_KEY_RETRIEVAL=true
    FRONTEND_URL=https://your-site.netlify.app
    ```
 
