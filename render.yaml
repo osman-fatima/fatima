@@ -2,40 +2,27 @@ services:
   - type: web
     name: i-nailed-it-api
     runtime: node
+    plan: free
     rootDir: backend
     buildCommand: npm ci
     startCommand: npm start
     healthCheckPath: /api/health
     envVars:
       - key: NODE_VERSION
-        value: 20
-      - key: FRONTEND_URL
-        sync: false
+        value: "22"
       - key: TOKEN_SECRET
+        generateValue: true
+      - key: FRONTEND_URL
         sync: false
       - key: DB_HOST
         sync: false
       - key: DB_PORT
-        value: 3306
+        value: "4000"
       - key: DB_USER
         sync: false
       - key: DB_PASSWORD
         sync: false
       - key: DB_NAME
-        sync: false
-      - key: SMTP_HOST
-        sync: false
-      - key: SMTP_PORT
-        value: 587
-      - key: SMTP_USER
-        sync: false
-      - key: SMTP_PASSWORD
-        sync: false
-      - key: SMTP_FROM
-        sync: false
-      - key: TWILIO_ACCOUNT_SID
-        sync: false
-      - key: TWILIO_AUTH_TOKEN
-        sync: false
-      - key: TWILIO_FROM_NUMBER
-        sync: false
+        value: i_nailed_it
+      - key: DB_SSL
+        value: "true"

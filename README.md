@@ -16,7 +16,7 @@ A responsive nail salon booking application with a React frontend and a Node.js/
 - Frontend: React, Vite, React Router
 - Backend: Node.js, Express, mysql2
 - Database: MySQL
-- Deployment: GitHub Pages workflow for the frontend; Render blueprint for the API
+- Deployment: Netlify for the frontend; Render blueprint for the API
 
 ## Local setup
 
@@ -96,21 +96,26 @@ Notifications are optional during local development. Set SMTP host/user/password
 
 ## Deployment
 
+The database runs on TiDB Cloud (MySQL-compatible), the API on Render, and the website on Netlify.
+
+### Database on TiDB Cloud
+
+1. Create a TiDB Cloud Starter instance.
+2. Run `backend/schema.sql` in its SQL editor.
+3. Generate a password and note the host, port, and user from the connection details.
+
 ### Backend on Render
 
-1. Create an externally hosted MySQL database and run `backend/schema.sql` against it.
-2. Connect this repository to Render and apply the root `render.yaml` blueprint.
-3. Set the Render service environment variables for the database, `TOKEN_SECRET`, and `FRONTEND_URL` (the exact GitHub Pages origin). Configure SMTP/Twilio values if notifications are required.
-4. Confirm the service health check succeeds at `/api/health`.
+1. Create a Blueprint from this repository; it reads `render.yaml`.
+2. Enter `DB_HOST`, `DB_USER`, `DB_PASSWORD`, and `FRONTEND_URL` (the Netlify address). Render generates `TOKEN_SECRET`.
+3. Confirm that `/api/health` returns `{"status":"ok"}`.
+4. To enable email or SMS, add the SMTP or Twilio variables from `backend/.env.example` to the service.
 
-### Frontend on GitHub Pages
+### Website on Netlify
 
-1. In the GitHub repository, enable Pages with **GitHub Actions** as the build/deployment source.
-2. Add the repository Actions variable `VITE_API_URL` with the deployed API URL ending in `/api`, for example `https://your-api.onrender.com/api`.
-3. Push the frontend and workflow to the `main` branch, or run **Deploy frontend to GitHub Pages** manually. The workflow builds the Vite app with the repository path and includes a Pages fallback for React Router.
-4. Update Render's `FRONTEND_URL` to the published Pages origin so API CORS accepts the site.
-
-The deployment files automate builds and hosting configuration; actual public deployment requires the repository's GitHub Pages settings, a deployed database/API, and provider credentials.
+1. Import this repository; `netlify.toml` supplies the build settings.
+2. Add the environment variable `VITE_API_URL` with the API address ending in `/api`, for example `https://your-api.onrender.com/api`, then deploy.
+3. Make sure Render's `FRONTEND_URL` matches the published Netlify address.
 
 ## Screenshots
 
