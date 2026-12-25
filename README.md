@@ -4,9 +4,9 @@ A responsive nail salon booking application with a React frontend and a Node.js/
 
 ## Live demo
 
-- Website (GitHub Pages): https://osman-fatima.github.io/fatima/
+- Website (GitHub Pages): https://osman-fatima.github.io/i-nailed-it-website/
 - Website mirror (Netlify): https://inailedit-website.netlify.app
-- API (Railway): https://fatima-production-3d96c5ea.up.railway.app/api/health
+- API (Railway): https://i-nailed-it-backend-production.up.railway.app/api/health
 
 ## Features
 
