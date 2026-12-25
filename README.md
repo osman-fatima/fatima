@@ -2,6 +2,12 @@
 
 A responsive nail salon booking application with a React frontend and a Node.js/Express API backed by MySQL. Customers can create accounts, request appointments, and manage their bookings. Administrators can review customers and manage appointment statuses.
 
+## Live demo
+
+- Website (GitHub Pages): https://osman-fatima.github.io/fatima/
+- Website mirror (Netlify): https://inailedit-website.netlify.app
+- API (Railway): https://fatima-production-3d96c5ea.up.railway.app/api/health
+
 ## Features
 
 - User signup and login with salted scrypt password hashes and role-based access (`customer` and `admin`).
@@ -16,7 +22,7 @@ A responsive nail salon booking application with a React frontend and a Node.js/
 - Frontend: React, Vite, React Router
 - Backend: Node.js, Express, mysql2
 - Database: MySQL
-- Deployment: Netlify for the frontend; Railway for the API and database
+- Deployment: GitHub Pages for the frontend (with a Netlify mirror); Railway for the API and database
 
 ## Local setup
 
@@ -96,7 +102,7 @@ Notifications are optional during local development. Set SMTP host/user/password
 
 ## Deployment
 
-The API and MySQL database run on Railway, and the website runs on Netlify.
+The API and MySQL database run on Railway, and the website runs on GitHub Pages, with a mirror on Netlify.
 
 ### Backend and database on Railway
 
@@ -112,7 +118,7 @@ The API and MySQL database run on Railway, and the website runs on Netlify.
    DB_NAME=i_nailed_it
    DB_AUTO_SETUP=true
    DB_SERVER_PUBLIC_KEY=paste-the-value-from-the-mysql-console
-   FRONTEND_URL=https://your-site.netlify.app
+   FRONTEND_URL=https://your-name.github.io,https://your-site.netlify.app
    ```
 
    To get `DB_SERVER_PUBLIC_KEY`, open the MySQL service's **Console** and run `base64 -w0 /var/lib/mysql/public_key.pem`.
@@ -120,21 +126,37 @@ The API and MySQL database run on Railway, and the website runs on Netlify.
 4. Generate a public domain and confirm that `/api/health` returns `{"status":"ok"}`. The tables are created on first start.
 5. To enable email or SMS, add the SMTP or Twilio variables from `backend/.env.example`.
 
-### Website on Netlify
+### Website on GitHub Pages
+
+1. In the repository settings, open **Pages** and set the source to **GitHub Actions**.
+2. Under **Secrets and variables > Actions > Variables**, add `VITE_API_URL` with the API address ending in `/api`.
+3. Push to `main`, or run **Deploy frontend to GitHub Pages** from the Actions tab. `.github/workflows/deploy-frontend.yml` builds and publishes the site.
+4. Make sure Railway's `FRONTEND_URL` includes the Pages origin without the repository path, for example `https://your-name.github.io`.
+
+### Website mirror on Netlify
 
 1. Import this repository; `netlify.toml` supplies the build settings.
 2. Add the environment variable `VITE_API_URL` with the API address ending in `/api`, for example `https://your-api.up.railway.app/api`, then deploy.
-3. Make sure Railway's `FRONTEND_URL` matches the published Netlify address.
+3. Make sure Railway's `FRONTEND_URL` includes the published Netlify address.
 
 ## Screenshots
 
-Screenshots from the current UI:
+The people and bookings shown are sample data.
 
 ### Home
 ![Home page](./frontend/src/screenshots/Home.png)
 
+### Login and signup
+![Login page](./frontend/src/screenshots/Login.png)
+
 ### Booking
 ![Booking page](./frontend/src/screenshots/Booking.png)
+
+### User dashboard
+![User dashboard](./frontend/src/screenshots/MyAccount.png)
+
+### Admin dashboard
+![Admin dashboard](./frontend/src/screenshots/Admin.png)
 
 ### Services
 ![Services page](./frontend/src/screenshots/Service.png)
