@@ -11,12 +11,16 @@ const {
 const { promisify } = require('node:util');
 const db = require('./db');
 const catalog = require('./catalog');
+const { createLoginLimiter } = require('./login-limiter');
 const { notifyCustomer } = require('./notifications');
 const { setupDatabase } = require('./setup-db');
 const { validateSignup, validateAppointment } = require('./validation');
 
 const scrypt = promisify(scryptCallback);
 const app = express();
+// Hosting platforms such as Railway put one proxy in front of the API.
+app.set('trust proxy', 1);
+const loginLimiter = createLoginLimiter();
 const tokenSecret = process.env.TOKEN_SECRET;
 const tokenLifetimeSeconds = 60 * 60 * 24;
 
@@ -209,11 +213,20 @@ app.post('/api/auth/login', async (req, res) => {
     return res.status(400).json({ message: 'Enter a valid email and password.' });
   }
 
+  const retryAfter = loginLimiter.attempt(req.ip, email);
+  if (retryAfter) {
+    const minutes = Math.ceil(retryAfter / 60);
+    return res.status(429).set('Retry-After', String(retryAfter)).json({
+      message: `Too many sign-in attempts. Try again in ${minutes} ${minutes === 1 ? 'minute' : 'minutes'}.`,
+    });
+  }
+
   const [users] = await db.execute('SELECT * FROM users WHERE email = ? LIMIT 1', [email]);
   const user = users[0];
   if (!user || !(await verifyPassword(password, user.password_hash))) {
     return res.status(401).json({ message: 'Email or password is incorrect.' });
   }
+  loginLimiter.succeed(req.ip, email);
   return res.json(sessionResponse(user));
 });
 

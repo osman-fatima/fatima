@@ -12,6 +12,7 @@ A responsive nail salon booking application with a React frontend and a Node.js/
 
 - User signup and login with salted scrypt password hashes and role-based access (`customer` and `admin`).
 - MySQL `users` and `appointments` tables linked by a foreign key.
+- Protection against SQL injection (prepared statements) and password guessing (sign-in attempts are limited for 15 minutes after 5 wrong passwords).
 - Validated appointment create/read/update/delete API operations. Customers can view and cancel their own appointments; admins can view, update, and delete appointments.
 - Customer and administrator dashboards.
 - Optional SMTP email and Twilio SMS appointment notifications. Provider failures are logged and returned as notification status; they do not discard a saved booking.
